@@ -1,0 +1,64 @@
+spring:
+  application:
+    name: india-public-transport
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/transport}
+    username: ${DB_USERNAME:transport}
+    password: ${DB_PASSWORD:transport}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX:20}
+      minimum-idle: ${DB_POOL_MIN:5}
+      idle-timeout: 300000        # 5 minutes
+      max-lifetime: 1800000       # 30 minutes
+      connection-timeout: 10000   # 10 seconds
+      pool-name: TransportHikariPool
+      leak-detection-threshold: 60000
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        jdbc:
+          batch_size: 50
+          fetch_size: 100
+        order_inserts: true
+        order_updates: true
+        default_batch_fetch_size: 50
+    show-sql: false
+
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+
+server:
+  port: ${SERVER_PORT:8080}
+  compression:
+    enabled: true
+    mime-types: application/json,text/plain
+    min-response-size: 1024
+
+# Notification configuration
+notification:
+  telegram:
+    bot-token: ${TELEGRAM_BOT_TOKEN:}
+    api-url: https://api.telegram.org
+  discord:
+    default-webhook-url: ${DISCORD_WEBHOOK_URL:}
+  scheduler:
+    enabled: ${NOTIFICATION_ENABLED:true}
+    window-minutes: ${NOTIFICATION_WINDOW:5}
+  quiet-hours:
+    start: ${QUIET_HOURS_START:79200}   # 22:00 in seconds
+    end: ${QUIET_HOURS_END:25200}       # 07:00 in seconds
+
+logging:
+  level:
+    com.transport.india: ${LOG_LEVEL:INFO}
+    org.hibernate.SQL: WARN
+    org.hibernate.type.descriptor.sql.BasicBinder: WARN
